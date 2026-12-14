@@ -14,6 +14,12 @@
 version: "2026.09.1"
 
 remediations:
+  # -- Google Workspace --------------------------------------------------------
+  # Paths are the Google Admin console (admin.google.com). Google moves its
+  # menus every few months: recheck the paths for every finding in a report
+  # before delivering it, and record the date checked here.
+  # Last checked: (not yet recorded)
+
   mfa.enforce_admins:
     title: Require two-step verification for administrator accounts
     impact: >
@@ -110,7 +116,7 @@ remediations:
       An account created for someone who never started, or for a project that
       never happened, is a working set of credentials nobody is responsible for.
     steps:
-      - "Admin console > Directory > Users; filter on 'Never signed in'."
+      - "Admin console > Directory > Users; sort by 'Last sign in' and look for accounts showing 'Never logged in'."
       - "Confirm each is genuinely unneeded, then delete."
       - "If the account is a placeholder for a future starter, suspend it until their start date instead."
     verification: "Directory > Users: no active account older than a month shows 'Never logged in'."
@@ -124,7 +130,8 @@ remediations:
       default rather than a decision.
     steps:
       - "Admin console > Directory > Users; filter on 'Suspended'."
-      - "For each: transfer data to a manager (Admin console > Account > Data migration or Tools > Transfer), then delete."
+      - "Before deleting anyone, decide what happens to their email. Deleting a user does not hand their Gmail to anyone, and it is gone for good about 20 days after deletion. If it must be kept, export it first with Google Vault (vault.google.com > Exports), or switch the account to an Archived User licence instead of deleting it; both depend on your Workspace edition."
+      - "Then delete: Admin console > Directory > Users > the account > Delete user. In the dialog, choose to transfer their Drive files, and Calendar if offered, to a manager."
       - "Where a legal or funder hold applies, record why in writing and set a review date."
     verification: "Directory > Users, filtered on 'Suspended': every account left has a written reason and a review date."
     owner_hint: IT administrator with the executive director
@@ -191,7 +198,7 @@ remediations:
     steps:
       - "Admin console > Apps > Google Workspace > Drive and Docs > Sharing settings."
       - "Enable 'Warn when files owned by users or shared drives are shared outside of your organization'."
-      - "Consider setting 'Allow users to receive files from outside' to your risk appetite."
+      - "Decide whether staff may receive files from outside the organization ('Allow users to receive files from outside'): leave it on if they work with partners or funders, turn it off if they never need to."
     verification: "Apps > Google Workspace > Drive and Docs > Sharing settings shows 'Warn when files owned by users or shared drives are shared outside' switched on."
     owner_hint: IT administrator
 
@@ -247,7 +254,7 @@ remediations:
       - "Admin console > Security > Access and data control > API controls > Manage Third-Party App Access."
       - "For each application in this finding, decide: Trusted, Limited, or Blocked."
       - "Block anything nobody can identify as business-critical."
-      - "Set 'Unconfigured third-party apps' to 'Blocked' so new applications require approval."
+      - "Only once every application staff need is marked Trusted or Limited: API controls > Settings > Unconfigured third-party apps, and choose to allow only apps that request basic sign-in information (name, email address, profile picture). Do not choose to allow none without warning staff first: that also stops 'Sign in with Google' for every tool nobody has approved, which can lock staff out of everyday services."
     verification: "Security > API controls > Manage Third-Party App Access: every application that can read mail or files is one you have marked Trusted on purpose."
     owner_hint: IT administrator with the executive director
 
@@ -330,7 +337,7 @@ remediations:
       - "First, have each administrator named in the findings add the Microsoft Authenticator app at mysignins.microsoft.com > Security info. This is the fix whether or not a policy already exists: a policy asks for a second step, but only the person can set one up."
       - "Entra admin center > Entra ID > Conditional Access > Policies. If the evidence names an enabled policy, it already exists: open it and go to the next step. If not: Create new policy from templates > 'Require multifactor authentication for admins' > set it to 'On'."
       - "The template covers 14 administrator roles, not all of them. Where the evidence says the policy 'does not cover this role' (Global Reader is one), open the policy > Users > Include > Directory roles and add that role."
-      - "Exclude one emergency access account, kept offline with a long password, so a mistake cannot lock everyone out."
+      - "Exclude one emergency access account from this policy, so a mistake cannot lock everyone out. Protect it with a passkey or FIDO2 security key, not a password alone: Microsoft now requires a second step to sign in to its admin portals, so a password-only emergency account can be refused exactly when it is needed. Keep the key and a spare offline, where two named people can reach them."
     verification: "Entra ID > Users > select each administrator named in the findings > Authentication methods: a method other than Password is listed. Conditional Access > the policy > Users: every role those administrators hold is included."
     owner_hint: IT administrator
     references:
@@ -575,6 +582,7 @@ remediations:
       - "If the person has left for good: Microsoft 365 admin center > Users > Active users > select the account > Delete user, giving their mail and files to a manager when asked. A deleted account cannot be used by any application."
       - "If the account must be kept: the Entra admin center shows this access (Entra ID > Enterprise apps > the application > Permissions > User consent) but has no button to remove one person's, and the person cannot remove it for an in-house application either. Remove it with Microsoft Graph PowerShell, signed in as an administrator."
       - "Copy the account's Object ID from Entra ID > Users > the account > Overview. Then run: Connect-MgGraph -Scopes DelegatedPermissionGrant.ReadWrite.All"
+      - "Before removing anything, see what will be removed. Run, with the Object ID in place of ID: Get-MgOauth2PermissionGrant -Filter \"principalId eq 'ID'\" | Format-Table ClientId, Scope. Each line is one application's access for that account; if the list is empty, check the Object ID."
       - "Then run, with the Object ID in place of ID: Get-MgOauth2PermissionGrant -Filter \"principalId eq 'ID'\" | ForEach-Object { Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId $_.Id }. This removes every application's access for that one account, and nobody else's."
     verification: "Entra ID > Enterprise apps > the application > Permissions > User consent: the count of users no longer includes the blocked accounts named in the findings."
     owner_hint: IT administrator
@@ -610,6 +618,11 @@ remediations:
   # -- AWS ---------------------------------------------------------------------
   # Findings come from Prowler (config/prowler_check_map.yaml). Console paths
   # are for the AWS Management Console, signed in as an administrator.
+  #
+  # Assessor check before presenting any root-user finding: if the account is
+  # a member of an AWS Organization with centralized root access, its root
+  # user may have no password or keys at all, and the root findings below do
+  # not apply as written. Confirm with the client first.
 
   aws.mfa.root:
     title: Add a second sign-in step to the root user
@@ -814,6 +827,7 @@ remediations:
       - "CloudTrail > Trails > Create trail."
       - "Leave 'Multi-region trail' on, so every region is covered, and create a new storage bucket for the records."
       - "Keep 'Log file validation' enabled, and choose 'Management events', Read and Write."
+      - "Cost: the trail itself is free for one copy of management events, but the storage bucket is billed, and the console turns on 'SSE-KMS encryption' by default, which adds a small charge for the encryption key. Both are usually a few dollars a month for a small account; check AWS Billing after the first month."
     verification: "CloudTrail > Trails: one trail shows 'Multi-region trail: Yes' and 'Status: Logging'."
     owner_hint: IT administrator
     references:

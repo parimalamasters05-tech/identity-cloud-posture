@@ -225,7 +225,8 @@ def test_a_test_environment_is_said_on_the_cover_and_in_the_summary(tenant, resu
 def test_the_aws_read_only_claim_rests_on_cloudtrail_not_policy_names():
     from icp.reporting.platform_text import AWS
 
-    assert "did not read back" in AWS.verification
+    assert "did not read the role back itself" in AWS.verification
+    assert "did not read the role back" not in AWS.retrieval
     assert "every event for it is a read" in AWS.verification
     assert "set up with" in AWS.permissions_heading
 

@@ -73,6 +73,9 @@
     role before the next scan.
     {% else %}The assessment role could not be read back during the scan. {{ role_check.detail }}{% endif %}
   </p>
+  {% elif part.platform.verification %}
+  <p class="callout">Prowler's check of the assessment role did not run in this scan, so the role
+    was not read back: which policies it holds rests on how it was set up.</p>
   {% endif %}
   {% endfor %}
 

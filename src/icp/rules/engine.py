@@ -182,6 +182,15 @@ def _partial_coverage_findings(
     return findings
 
 
+def _mid_sentence(title: str) -> str:
+    """A rule title after "Not assessed: ": first letter lowered, unless the
+    first word is an acronym ("AWS users ..." once printed as "aWS users")."""
+    first = title.split(" ", 1)[0]
+    if len(first) > 1 and first[1].isupper():
+        return title
+    return title[:1].lower() + title[1:]
+
+
 def _rule_not_assessed(
     tenant: NormalizedTenant,
     ctx: RuleContext,
@@ -202,7 +211,7 @@ def _rule_not_assessed(
         rule_id="ICP-COVERAGE-002",
         platform=tenant.platform,
         check_family=rule.check_family,
-        title=f"Not assessed: {rule.title[0].lower()}{rule.title[1:]}",
+        title=f"Not assessed: {_mid_sentence(rule.title)}",
         severity=Severity.INFO,
         confidence=Confidence.CONFIRMED,
         affected_entities=(entity,),
@@ -237,7 +246,7 @@ def _rule_failed(tenant: NormalizedTenant, ctx: RuleContext, rule: Rule, error: 
         rule_id="ICP-COVERAGE-004",
         platform=tenant.platform,
         check_family=rule.check_family,
-        title=f"Check failed: {rule.title[0].lower()}{rule.title[1:]}",
+        title=f"Check failed: {_mid_sentence(rule.title)}",
         severity=Severity.INFO,
         confidence=Confidence.CONFIRMED,
         affected_entities=(entity,),

@@ -324,6 +324,14 @@ def test_the_aws_report_reads_plainly_on_the_cover_and_in_clean_areas(tmp_path):
     assert "aws " not in looked_for  # the role area is partly assessed now, so may be absent
 
 
+def test_a_not_assessed_note_keeps_the_acronym_in_its_title():
+    """Live report: "Not assessed: aWS users can sign in to the console ..."."""
+    _, _, result, _ = _run(log=REFUSED_LOG)
+    titles = [f.title for f in result.findings if f.title.startswith("Not assessed: ")]
+    assert "Not assessed: AWS users can sign in to the console with a password alone" in titles
+    assert not any("aWS" in t for t in titles)
+
+
 def test_a_title_mid_sentence_keeps_its_acronym():
     from icp.reporting.plain import sentence_case
 

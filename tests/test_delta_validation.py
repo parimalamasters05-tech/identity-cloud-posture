@@ -10,6 +10,8 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+from tests.conftest import FIXTURE_NOW
+
 from icp.delta.validate import _fingerprint, rederive, validate
 from icp.normalizers.google import normalize
 from icp.rules import assess
@@ -61,6 +63,10 @@ def test_a_snapshot_is_judged_as_of_its_collection_not_today(snapshot):
     """Found while building this check: `icp assess` used today's date, so a
     months-old snapshot re-assessed later could change its own findings
     ("dormant 90 days" measured to the wrong day)."""
+    # The fixture loader stamps the snapshot with the wall clock, so pin it to
+    # the date the fixtures encode; otherwise every fixture login ages past the
+    # dormancy threshold and "a year later" stops differing from "as collected".
+    snapshot = snapshot.model_copy(update={"collected_at": FIXTURE_NOW})
     as_collected = sorted(map(_fingerprint, rederive(snapshot)))
     a_year_later = sorted(
         map(

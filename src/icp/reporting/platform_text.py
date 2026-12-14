@@ -216,8 +216,7 @@ AWS = PlatformText(
     retrieval=(
         "Configuration was read by Prowler, an open-source assessment tool, using a role in your "
         "account set up with only the two AWS-managed policies listed below. This report's tool "
-        "then read Prowler's results; it did not contact AWS itself, so it did not read the role "
-        "back to confirm which policies it holds."
+        "then read Prowler's results; it did not contact AWS itself."
     ),
     permissions_heading="Policies the assessment role was set up with",
     permission_noun="policy",
@@ -243,9 +242,10 @@ AWS = PlatformText(
         "This report's tool made no requests to AWS: it read the results file Prowler wrote. "
         "Prowler read the account through the assessment role. The two AWS-managed policies it "
         "was set up with grant only describe, get and list actions, so with those alone AWS would "
-        "refuse any attempt to change something. That rests on how the role was set up, which "
-        "this tool did not read back; the independent check is the record of what the role "
-        "actually did. We recommend you confirm that every event for it is a read, in"
+        "refuse any attempt to change something. That rests on how the role was set up: this "
+        "tool did not read the role back itself, though Prowler can, during the scan (see "
+        "below). The independent check is the record of what the role actually did. We "
+        "recommend you confirm that every event for it is a read, in"
     ),
 )
 
