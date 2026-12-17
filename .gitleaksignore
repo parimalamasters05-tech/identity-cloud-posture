@@ -1,0 +1,5 @@
+# False positives: remediation_key holds the name of a fix-steps entry in
+# config/remediation.yaml (for example "m365.accounts.review_blocked"), not a secret.
+4b2b544b78d6530fdb06c93c1a5da3e04cba1331:src/icp/rules/microsoft.py:generic-api-key:526
+4b2b544b78d6530fdb06c93c1a5da3e04cba1331:src/icp/rules/microsoft.py:generic-api-key:806
+4b2b544b78d6530fdb06c93c1a5da3e04cba1331:src/icp/rules/microsoft.py:generic-api-key:853

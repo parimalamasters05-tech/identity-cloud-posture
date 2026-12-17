@@ -49,7 +49,10 @@ FROM python:3.12-slim-bookworm AS runtime
 # WeasyPrint runtime libraries only. libharfbuzz-subset0 is not optional in
 # practice: without it WeasyPrint falls back to fontTools and warns on every
 # font, on every page, of every report.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# The upgrade applies Debian security fixes released since the base image was
+# built, so the image scan does not wait on a base image refresh.
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
         libpango-1.0-0 \
         libpangoft2-1.0-0 \
         libharfbuzz-subset0 \
