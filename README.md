@@ -96,12 +96,15 @@ make demo
 
 ### 1. Get written authorization
 
-Do not run anything until the client has signed the authorization letter for
-each platform:
+Do not run anything until the client has signed an authorization letter. Use
+the letter for the platform being assessed:
 
 - `docs/authorization-letter-google-workspace.md`
 - `docs/authorization-letter-microsoft-365.md`
 - `docs/authorization-letter-aws.md`
+
+For a client using more than one platform, use the combined letter,
+`docs/authorization-letter.md`, which covers all three.
 
 ### 2. Configure
 
