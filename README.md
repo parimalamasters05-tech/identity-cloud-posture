@@ -106,6 +106,9 @@ the letter for the platform being assessed:
 For a client using more than one platform, use the combined letter,
 `docs/authorization-letter.md`, which covers all three.
 
+Attach the matching data handling policy: `docs/data-handling-policy-google-workspace.md`
+for a Google Workspace letter, otherwise `docs/data-handling-policy.md`.
+
 ### 2. Configure
 
 ```bash
